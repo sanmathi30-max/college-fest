@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>College Fest</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #dfe9f3, #ffffff);
+      text-align: center;
+    }
+
+    input {
+      padding: 8px;
+      margin: 5px;
+    }
+
+    button {
+      padding: 8px 15px;
+      background: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .box {
+      display: inline-block;
+      padding: 12px;
+      margin: 10px;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 8px gray;
+      transition: 0.3s;
+    }
+
+    .box:hover {
+      background: #ffeaa7;
+      transform: scale(1.05);
+    }
+
+    .hidden { display: none; }
+
+    .options label {
+      display: inline-block;
+      margin: 10px;
+      cursor: pointer;
+    }
+
+    img {
+      width: 150px;
+      height: 100px;
+      border-radius: 10px;
+    }
+
+    input[type="checkbox"] { display: none; }
+
+    input:checked + img {
+      border: 4px solid green;
+    }
+
+    /* DREAM CARD */
+    .student-card {
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      padding: 20px;
+      margin: 15px;
+      border-radius: 20px;
+      width: 230px;
+      display: inline-block;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    .student-card:hover {
+      transform: scale(1.05);
+    }
+
+    table {
+      margin: auto;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+
+    table th, table td {
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🎉 College Fest Enrollment</h1>
+
+<input id="name" placeholder="Name"><br>
+<input id="roll" placeholder="Roll No"><br>
+
+<h3>Select Event</h3>
+
+<div>
+  <div class="box" onclick="selectEvent('Dance')">💃 Dance</div>
+  <div class="box" onclick="selectEvent('Singing')">🎤 Singing</div>
+  <div class="box" onclick="selectEvent('Drama')">🎭 Drama</div>
+  <div class="box" onclick="selectEvent('Comedy')">😂 Standup</div>
+</div>
+
+<div id="levelBox" class="hidden"></div>
+
+<div id="options" class="hidden options"></div>
+
+<br>
+<button onclick="addStudent()">✅ Submit</button>
+
+<hr>
+
+<h2>✨ Your Fest Card</h2>
+<div id="cards"></div>
+
+<h2>📋 Enrolled Students</h2>
+<table border="1">
+  <thead>
+    <tr><th>Name</th><th>Roll</th><th>Details</th></tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+
+let selectedEvent = "";
+let selectedLevel = "";
+let students = [];
+
+function selectEvent(e){
+  selectedEvent = e;
+
+  const levelBox = document.getElementById("levelBox");
+  levelBox.classList.remove("hidden");
+
+  let levels = "";
+
+  if(e === "Drama"){
+    levels = `
+      <div class="box" onclick="selectLevel('Solo')">Solo</div>
+      <div class="box" onclick="selectLevel('Group')">Group</div>
+    `;
+  }
+
+  else if(e === "Comedy"){
+    levels = `
+      <div class="box" onclick="selectLevel('Solo')">Solo</div>
+    `;
+  }
+
+  else {
+    levels = `
+      <div class="box" onclick="selectLevel('Solo')">Solo</div>
+      <div class="box" onclick="selectLevel('Duo')">Duo</div>
+      <div class="box" onclick="selectLevel('Group')">Group</div>
+    `;
+  }
+
+  levelBox.innerHTML = "<h3>Choose Level</h3>" + levels;
+
+  document.getElementById("options").innerHTML = "";
+  document.getElementById("options").classList.add("hidden");
+}
+
+function selectLevel(l){
+  selectedLevel = l;
+  const opt = document.getElementById("options");
+  opt.classList.remove("hidden");
+
+  let content = "";
+
+  if(selectedEvent === "Dance"){
+    if(l === "Solo"){
+      content = `
+        <label><input type="checkbox" value="Bharatanatyam"><img src="bharatanatyam.jpg"><p>Bharatanatyam</p></label>
+        <label><input type="checkbox" value="Western"><img src="group.jpg"><p>Western</p></label>
+      `;
+    }
+    else if(l === "Duo"){
+      content = `
+        <label><input type="checkbox" value="Salsa"><img src="salsa.jpg"><p>Salsa</p></label>
+      `;
+    }
+    else if(l === "Group"){
+      content = `
+        <label><input type="checkbox" value="Group Dance"><img src="group.jpg"><p>Group Dance</p></label>
+      `;
+    }
+  }
+
+  else if(selectedEvent === "Singing"){
+    if(l === "Solo"){
+      content = `<label><input type="checkbox" value="Solo Singing"><img src="singing.jpg"><p>Singing</p></label>`;
+    }
+    else if(l === "Duo"){
+      content = `<label><input type="checkbox" value="Duet"><img src="singing.jpg"><p>Duet</p></label>`;
+    }
+    else if(l === "Group"){
+      content = `<label><input type="checkbox" value="Band"><img src="band.png"><p>Band</p></label>`;
+    }
+  }
+
+  else if(selectedEvent === "Drama"){
+    if(l === "Solo"){
+      content = `<label><input type="checkbox" value="Mono Acting"><img src="mono.jpg"><p>Mono Acting</p></label>`;
+    }
+    else if(l === "Group"){
+      content = `<label><input type="checkbox" value="Skit"><img src="skit.jpg"><p>Skit</p></label>`;
+    }
+  }
+
+  else if(selectedEvent === "Comedy"){
+    if(l === "Solo"){
+      content = `<label><input type="checkbox" value="Standup"><img src="comedy.jpg"><p>Standup</p></label>`;
+    }
+  }
+
+  opt.innerHTML = content;
+}
+
+function addStudent(){
+  const name = document.getElementById("name").value;
+  const roll = document.getElementById("roll").value;
+
+  const checked = document.querySelectorAll("input[type=checkbox]:checked");
+  const types = [];
+
+  checked.forEach(c => types.push(c.value));
+
+  if(!name || !roll || !selectedEvent || !selectedLevel || types.length===0){
+    alert("Fill all details!");
+    return;
+  }
+
+  students.push({name, roll, selectedEvent, selectedLevel, types});
+  display();
+
+  document.getElementById("name").value="";
+  document.getElementById("roll").value="";
+  checked.forEach(c=>c.checked=false);
+}
+
+function downloadCard(name, roll, event, level, type){
+  const text = `Name: ${name}\nRoll: ${roll}\nEvent: ${event}\nLevel: ${level}\nType: ${type}`;
+  const blob = new Blob([text], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name + "_fest.txt";
+  link.click();
+}
+
+function display(){
+  const cards = document.getElementById("cards");
+  const table = document.getElementById("tableBody");
+
+  cards.innerHTML="";
+  table.innerHTML="";
+
+  students.forEach(s=>{
+    cards.innerHTML += `
+      <div class="student-card">
+        <h3>${s.name}</h3>
+        <p>Roll: ${s.roll}</p>
+        <p>${s.selectedEvent} - ${s.selectedLevel}</p>
+        <p>${s.types}</p>
+        <button onclick="downloadCard('${s.name}','${s.roll}','${s.selectedEvent}','${s.selectedLevel}','${s.types}')">📥 Download</button>
+      </div>
+    `;
+
+    table.innerHTML += `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.roll}</td>
+        <td>${s.selectedEvent} - ${s.selectedLevel} - ${s.types}</td>
+      </tr>
+    `;
+  });
+}
+
+</script>
+
+</body>
+</html>
